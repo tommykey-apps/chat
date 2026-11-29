@@ -4,9 +4,16 @@
 
 ## 構成図
 
-![Architecture](docs/architecture.png)
+![構成図](docs/architecture.svg)
 
-> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できる
+1. 画面は CloudFront が S3 から配る。`/api/*` と `/ws` は EC2 上の K3s で動く Spring Boot に送る
+2. Spring Boot はメッセージを RDS、既読と未読数を ElastiCache、検索用の索引を Elasticsearch に置く
+3. 通知は SQS を通して処理し、未読が溜まると SES でメールを送る
+4. 添付ファイルはブラウザが S3 に直接置き、Lambda がサムネイルを作る。配信は CloudFront の署名付き URL で行う
+
+> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できる。
+> 図を更新したら `xvfb-run -a drawio -x -f svg -o docs/architecture.svg docs/architecture.drawio` で書き出して commit する。
+> draw.io は 31.7 以降を使う。それより前の CLI は背景色を書き出さず、GitHub のダークモードで文字が背景に同化する。
 
 ## 使った技術
 
